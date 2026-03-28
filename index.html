@@ -1,0 +1,1029 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>AKS Deployment Guide — shadab.ai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Figtree:ital,wght@0,300;0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#09111f;
+  --bg2:#0e1929;
+  --bg3:#132032;
+  --border:#1c2f45;
+  --text:#d8e4f0;
+  --text2:#7a94b0;
+  --accent:#00d4a8;
+  --accent2:#0099ff;
+  --orange:#f97316;
+  --yellow:#fbbf24;
+  --pink:#e879f9;
+  --red:#f87171;
+  --green:#4ade80;
+  --code-bg:#060d18;
+  --radius:10px;
+}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:'Figtree',sans-serif;font-size:17px;line-height:1.75;min-height:100vh}
+
+/* ── Layout ── */
+.page{max-width:820px;margin:0 auto;padding:0 24px 80px}
+
+/* ── Header ── */
+.hero{padding:60px 0 48px;border-bottom:1px solid var(--border)}
+.hero-tag{display:inline-flex;align-items:center;gap:8px;background:rgba(0,212,168,.08);border:1px solid rgba(0,212,168,.25);color:var(--accent);border-radius:999px;padding:4px 14px;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;margin-bottom:20px}
+.hero-tag span{width:7px;height:7px;background:var(--accent);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+h1{font-family:'Syne',sans-serif;font-size:clamp(28px,5vw,46px);font-weight:800;line-height:1.12;letter-spacing:-.02em;color:#fff;margin-bottom:18px}
+h1 span{color:var(--accent)}
+.hero-meta{display:flex;gap:20px;color:var(--text2);font-size:14px;margin-bottom:24px}
+.hero-desc{color:var(--text2);font-size:18px;max-width:600px;line-height:1.6}
+
+/* ── TOC ── */
+.toc{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:24px 28px;margin:40px 0}
+.toc-title{font-family:'Syne',sans-serif;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--text2);margin-bottom:14px}
+.toc ol{list-style:none;counter-reset:toc}
+.toc li{counter-increment:toc;padding:4px 0}
+.toc a{color:var(--text2);text-decoration:none;font-size:15px;display:flex;align-items:center;gap:10px;transition:color .15s}
+.toc a:hover{color:var(--accent)}
+.toc a::before{content:counter(toc,"0"counter(toc));font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent);min-width:22px}
+
+/* ── Sections ── */
+.section{margin-top:56px}
+h2{font-family:'Syne',sans-serif;font-size:26px;font-weight:700;color:#fff;margin-bottom:8px;padding-top:8px;display:flex;align-items:center;gap:12px}
+.step-badge{background:var(--accent);color:#000;font-size:12px;font-weight:700;border-radius:6px;padding:2px 9px;font-family:'JetBrains Mono',monospace;flex-shrink:0}
+h3{font-family:'Syne',sans-serif;font-size:18px;font-weight:600;color:#c8dcea;margin:28px 0 10px}
+p{color:var(--text2);margin-bottom:14px}
+strong{color:var(--text);font-weight:600}
+
+/* ── Callout ── */
+.callout{background:rgba(0,212,168,.05);border-left:3px solid var(--accent);border-radius:0 8px 8px 0;padding:14px 18px;margin:20px 0;font-size:15px;color:var(--text2)}
+.callout strong{color:var(--accent)}
+.callout-warn{background:rgba(251,191,36,.05);border-left-color:var(--yellow)}
+.callout-warn strong{color:var(--yellow)}
+
+/* ── Code blocks ── */
+.code-block{position:relative;margin:20px 0;border-radius:var(--radius);overflow:hidden;border:1px solid var(--border)}
+.code-header{display:flex;align-items:center;justify-content:space-between;padding:10px 16px;background:var(--bg3);border-bottom:1px solid var(--border)}
+.code-lang{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.08em}
+.copy-btn{display:flex;align-items:center;gap:6px;background:rgba(255,255,255,.06);border:1px solid var(--border);color:var(--text2);border-radius:6px;padding:4px 10px;font-size:12px;font-family:'JetBrains Mono',monospace;cursor:pointer;transition:all .15s}
+.copy-btn:hover{background:rgba(0,212,168,.12);border-color:var(--accent);color:var(--accent)}
+.copy-btn.copied{background:rgba(74,222,128,.12);border-color:var(--green);color:var(--green)}
+.copy-btn svg{width:13px;height:13px;flex-shrink:0}
+pre{background:var(--code-bg);padding:18px 20px;overflow-x:auto;font-family:'JetBrains Mono',monospace;font-size:13.5px;line-height:1.7}
+code{font-family:'JetBrains Mono',monospace}
+/* Syntax-ish coloring via CSS */
+.kw{color:#7dd3fc}
+.cm{color:#475569;font-style:italic}
+.st{color:#86efac}
+.nm{color:var(--orange)}
+.fl{color:var(--accent)}
+.op{color:var(--pink)}
+
+/* ── Diagram wrapper ── */
+.diagram-wrap{margin:32px 0;border-radius:12px;overflow:hidden;border:1px solid var(--border)}
+.diagram-label{background:var(--bg3);padding:10px 16px;font-size:12px;color:var(--text2);font-family:'JetBrains Mono',monospace;letter-spacing:.06em;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:8px}
+.diagram-label::before{content:'';width:8px;height:8px;background:var(--accent);border-radius:50%}
+.diagram-body{background:#060f1e;padding:24px}
+
+/* ── Inline code ── */
+p code,li code{background:rgba(0,212,168,.08);border:1px solid rgba(0,212,168,.15);color:var(--accent);padding:1px 6px;border-radius:4px;font-size:13.5px}
+
+/* ── Project tree ── */
+.file-tree{background:var(--code-bg);border:1px solid var(--border);border-radius:var(--radius);padding:18px 20px;font-family:'JetBrains Mono',monospace;font-size:13px;line-height:2;color:var(--text2)}
+.file-tree .dir{color:var(--accent2)}
+.file-tree .file{color:var(--text2)}
+
+/* ── Summary table ── */
+.cmd-table{width:100%;border-collapse:collapse;margin:20px 0;font-size:14px}
+.cmd-table th{background:var(--bg3);color:var(--text2);font-weight:600;text-align:left;padding:10px 14px;border-bottom:1px solid var(--border);font-family:'Syne',sans-serif;font-size:12px;letter-spacing:.06em;text-transform:uppercase}
+.cmd-table td{padding:10px 14px;border-bottom:1px solid rgba(28,47,69,.5);vertical-align:top}
+.cmd-table td:first-child{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--accent);white-space:nowrap}
+.cmd-table td:last-child{color:var(--text2)}
+.cmd-table tr:hover td{background:rgba(255,255,255,.02)}
+
+/* ── Footer ── */
+.footer{margin-top:80px;padding:32px 0;border-top:1px solid var(--border);display:flex;justify-content:space-between;align-items:center;flex-wrap:gap;gap:12px}
+.footer-brand{font-family:'Syne',sans-serif;font-weight:700;color:var(--accent);font-size:18px}
+.footer-link{color:var(--text2);font-size:14px;text-decoration:none}
+.footer-link:hover{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="page">
+
+<!-- ── HERO ── -->
+<div class="hero">
+  <div class="hero-tag"><span></span>Deep Dive · AKS</div>
+  <h1>Deploying Your API to<br/><span>Azure Kubernetes</span> — From Zero</h1>
+  <div class="hero-meta">
+    <span>Shadab Arif Ansari</span>
+    <span>·</span>
+    <span>shadab.ai on Substack</span>
+    <span>·</span>
+    <span>~25 min read</span>
+  </div>
+  <p class="hero-desc">You built a FastAPI endpoint. Now what? This guide walks every step — containerizing, pushing to ACR, deploying to AKS, scaling — with every command explained and diagrams of what's actually happening.</p>
+</div>
+
+<!-- ── TOC ── -->
+<div class="toc">
+  <div class="toc-title">What's inside</div>
+  <ol>
+    <li><a href="#s1">Build a FastAPI Application</a></li>
+    <li><a href="#s2">Containerize with Docker</a></li>
+    <li><a href="#s3">Azure Container Registry (ACR)</a></li>
+    <li><a href="#s4">Create the AKS Cluster</a></li>
+    <li><a href="#s5">Write Manifests &amp; Deploy</a></li>
+    <li><a href="#s6">Debug &amp; Inspect Running Pods</a></li>
+    <li><a href="#s7">Scaling — Three Levels</a></li>
+    <li><a href="#s8">Rolling Updates (Zero Downtime)</a></li>
+    <li><a href="#s9">ConfigMaps &amp; Secrets</a></li>
+    <li><a href="#s10">Clean Up</a></li>
+  </ol>
+</div>
+
+<!-- ── ARCHITECTURE DIAGRAM ── -->
+<div class="diagram-wrap">
+  <div class="diagram-label">full pipeline — from your laptop to the internet</div>
+  <div class="diagram-body">
+    <svg width="100%" viewBox="0 0 760 220" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id="glow"><feGaussianBlur stdDeviation="3" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+        <marker id="arw" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M1 2L8 5L1 8" fill="none" stroke="#00d4a8" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="arw2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+          <path d="M1 2L8 5L1 8" fill="none" stroke="#0099ff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+
+      <!-- Node: Developer -->
+      <rect x="10" y="68" width="110" height="74" rx="10" fill="#0e1929" stroke="#1c2f45" stroke-width="1"/>
+      <rect x="10" y="68" width="110" height="6" rx="5" fill="#00d4a8" opacity=".7"/>
+      <text x="65" y="108" text-anchor="middle" font-family="'JetBrains Mono'" font-size="12" fill="#00d4a8" font-weight="500">Developer</text>
+      <text x="65" y="126" text-anchor="middle" font-family="'Figtree'" font-size="11" fill="#4a6680">FastAPI + Docker</text>
+
+      <!-- Arrow 1 -->
+      <line x1="122" y1="105" x2="158" y2="105" stroke="#00d4a8" stroke-width="1.5" marker-end="url(#arw)" stroke-dasharray="4 3"/>
+      <text x="140" y="95" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#00d4a8">docker push</text>
+
+      <!-- Node: ACR -->
+      <rect x="160" y="68" width="120" height="74" rx="10" fill="#0e1929" stroke="#1c2f45" stroke-width="1"/>
+      <rect x="160" y="68" width="120" height="6" rx="5" fill="#0099ff" opacity=".7"/>
+      <text x="220" y="105" text-anchor="middle" font-family="'JetBrains Mono'" font-size="11" fill="#0099ff" font-weight="500">Azure Container</text>
+      <text x="220" y="120" text-anchor="middle" font-family="'JetBrains Mono'" font-size="11" fill="#0099ff">Registry</text>
+      <text x="220" y="135" text-anchor="middle" font-family="'Figtree'" font-size="10" fill="#4a6680">private image store</text>
+
+      <!-- Arrow 2 -->
+      <line x1="282" y1="105" x2="318" y2="105" stroke="#0099ff" stroke-width="1.5" marker-end="url(#arw2)" stroke-dasharray="4 3"/>
+      <text x="300" y="95" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#0099ff">image pull</text>
+
+      <!-- AKS Outer box -->
+      <rect x="320" y="20" width="310" height="185" rx="12" fill="#060f1e" stroke="#1c3855" stroke-width="1.5"/>
+      <text x="475" y="44" text-anchor="middle" font-family="'Syne'" font-size="11" fill="#4a6680" font-weight="600" letter-spacing="0.1em">AKS CLUSTER (AZURE MANAGED)</text>
+
+      <!-- Control Plane inside AKS -->
+      <rect x="336" y="54" width="278" height="40" rx="8" fill="#0a1728" stroke="#1c2f45" stroke-width="1"/>
+      <text x="475" y="70" text-anchor="middle" font-family="'Syne'" font-size="11" fill="#7a94b0" font-weight="600">Control Plane</text>
+      <text x="475" y="85" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9.5" fill="#3a5570">API Server · Scheduler · etcd · Controller Manager</text>
+
+      <!-- Node 1 -->
+      <rect x="336" y="106" width="124" height="86" rx="8" fill="#0a1d30" stroke="#1c3855" stroke-width="1"/>
+      <text x="398" y="124" text-anchor="middle" font-family="'Syne'" font-size="11" fill="#7a94b0" font-weight="600">Node 1 (VM)</text>
+      <rect x="346" y="132" width="50" height="24" rx="5" fill="#0e2a44" stroke="#1c4060" stroke-width="1"/>
+      <text x="371" y="147" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#00d4a8">Pod A</text>
+      <rect x="404" y="132" width="50" height="24" rx="5" fill="#0e2a44" stroke="#1c4060" stroke-width="1"/>
+      <text x="429" y="147" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#00d4a8">Pod B</text>
+      <rect x="346" y="162" width="108" height="18" rx="4" fill="#060f1e" stroke="#1c2f45" stroke-width="1"/>
+      <text x="400" y="174" text-anchor="middle" font-family="'JetBrains Mono'" font-size="8.5" fill="#3a5570">kubelet · kube-proxy</text>
+
+      <!-- Node 2 -->
+      <rect x="472" y="106" width="142" height="86" rx="8" fill="#0a1d30" stroke="#1c3855" stroke-width="1"/>
+      <text x="543" y="124" text-anchor="middle" font-family="'Syne'" font-size="11" fill="#7a94b0" font-weight="600">Node 2 (VM)</text>
+      <rect x="482" y="132" width="50" height="24" rx="5" fill="#0e2a44" stroke="#1c4060" stroke-width="1"/>
+      <text x="507" y="147" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#00d4a8">Pod C</text>
+      <rect x="548" y="132" width="58" height="24" rx="5" fill="#132032" stroke="#1c3855" stroke-width="1" stroke-dasharray="3 2"/>
+      <text x="577" y="147" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#3a5570">+on scale</text>
+      <rect x="482" y="162" width="122" height="18" rx="4" fill="#060f1e" stroke="#1c2f45" stroke-width="1"/>
+      <text x="543" y="174" text-anchor="middle" font-family="'JetBrains Mono'" font-size="8.5" fill="#3a5570">kubelet · kube-proxy</text>
+
+      <!-- Service bar -->
+      <rect x="336" y="198" width="278" height="0" rx="0" fill="none"/>
+
+      <!-- Arrow 3: internet → AKS -->
+      <line x1="666" y1="140" x2="634" y2="140" stroke="#f97316" stroke-width="1.5" marker-end="url(#arw2)" stroke-dasharray="4 3"/>
+      <text x="695" y="130" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#f97316">users</text>
+
+      <!-- Node: Internet -->
+      <rect x="640" y="112" width="108" height="56" rx="10" fill="#0e1929" stroke="#1c2f45" stroke-width="1"/>
+      <rect x="640" y="112" width="108" height="6" rx="5" fill="#f97316" opacity=".6"/>
+      <text x="694" y="145" text-anchor="middle" font-family="'JetBrains Mono'" font-size="11" fill="#f97316" font-weight="500">Internet</text>
+      <text x="694" y="160" text-anchor="middle" font-family="'Figtree'" font-size="10" fill="#4a6680">via LoadBalancer</text>
+
+      <!-- vertical arrow control plane → nodes -->
+      <line x1="475" y1="94" x2="475" y2="103" stroke="#1c3855" stroke-width="1" marker-end="url(#arw)"/>
+    </svg>
+  </div>
+</div>
+
+<!-- ── SECTION 1 ── -->
+<div class="section" id="s1">
+  <h2><span class="step-badge">01</span> Build a FastAPI Application</h2>
+  <p>We'll build a product catalog service — realistic enough to cover real patterns like health checks, error handling, and typed models.</p>
+
+  <div class="file-tree">
+    <span class="dir">my-api/</span><br/>
+    ├── <span class="dir">app/</span><br/>
+    │   ├── <span class="file">__init__.py</span><br/>
+    │   ├── <span class="file">main.py</span>        ← FastAPI routes<br/>
+    │   └── <span class="file">models.py</span>      ← Pydantic schemas<br/>
+    ├── <span class="file">requirements.txt</span><br/>
+    ├── <span class="file">Dockerfile</span><br/>
+    ├── <span class="file">.dockerignore</span><br/>
+    └── <span class="dir">k8s/</span><br/>
+    &nbsp;&nbsp;&nbsp;&nbsp;├── <span class="file">deployment.yaml</span><br/>
+    &nbsp;&nbsp;&nbsp;&nbsp;├── <span class="file">service.yaml</span><br/>
+    &nbsp;&nbsp;&nbsp;&nbsp;└── <span class="file">ingress.yaml</span>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">python — app/main.py</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy</button></div>
+    <pre><code><span class="kw">from</span> fastapi <span class="kw">import</span> FastAPI, HTTPException
+<span class="kw">from</span> app.models <span class="kw">import</span> Product
+<span class="kw">from</span> typing <span class="kw">import</span> List
+
+app = FastAPI(title=<span class="st">"Product Catalog API"</span>, version=<span class="st">"1.0.0"</span>)
+
+products_db: dict[int, Product] = {
+    <span class="nm">1</span>: Product(id=<span class="nm">1</span>, name=<span class="st">"Laptop"</span>, price=<span class="nm">999.99</span>),
+    <span class="nm">2</span>: Product(id=<span class="nm">2</span>, name=<span class="st">"Mouse"</span>,  price=<span class="nm">29.99</span>),
+}
+
+<span class="cm"># Kubernetes uses this for liveness + readiness probes</span>
+@app.get(<span class="st">"/health"</span>)
+<span class="kw">def</span> health_check():
+    <span class="kw">return</span> {<span class="st">"status"</span>: <span class="st">"healthy"</span>, <span class="st">"version"</span>: <span class="st">"1.0.0"</span>}
+
+@app.get(<span class="st">"/products"</span>, response_model=List[Product])
+<span class="kw">def</span> list_products():
+    <span class="kw">return</span> list(products_db.values())
+
+@app.get(<span class="st">"/products/{product_id}"</span>, response_model=Product)
+<span class="kw">def</span> get_product(product_id: int):
+    <span class="kw">if</span> product_id <span class="kw">not in</span> products_db:
+        <span class="kw">raise</span> HTTPException(status_code=<span class="nm">404</span>, detail=<span class="st">"Not found"</span>)
+    <span class="kw">return</span> products_db[product_id]</code></pre>
+  </div>
+
+  <div class="callout"><strong>Why /health matters:</strong> Kubernetes needs an endpoint to check if your app is alive. Without it, it can't know whether to restart a crashed pod or route traffic to it.</div>
+</div>
+
+<!-- ── SECTION 2 ── -->
+<div class="section" id="s2">
+  <h2><span class="step-badge">02</span> Containerize with Docker</h2>
+  <p>Docker packages your app, its dependencies, and the runtime into one portable image. Kubernetes runs this image as containers inside <strong>pods</strong>.</p>
+
+  <!-- Docker layers diagram -->
+  <div class="diagram-wrap">
+    <div class="diagram-label">multi-stage dockerfile — what each layer does</div>
+    <div class="diagram-body">
+      <svg width="100%" viewBox="0 0 760 260" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="a2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#00d4a8" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+        </defs>
+
+        <!-- Stage 1: Builder -->
+        <rect x="20" y="20" width="330" height="220" rx="12" fill="#060f1e" stroke="#1c3855" stroke-width="1.5"/>
+        <rect x="20" y="20" width="330" height="36" rx="12" fill="#0e2a44"/>
+        <rect x="20" y="44" width="330" height="12" rx="0" fill="#0e2a44"/>
+        <text x="40" y="44" font-family="'Syne'" font-size="12" fill="#7a94b0" font-weight="600">STAGE 1 — Builder</text>
+
+        <rect x="36" y="70" width="298" height="38" rx="7" fill="#0a1d30" stroke="#1c3855" stroke-width="1"/>
+        <text x="52" y="85" font-family="'JetBrains Mono'" font-size="11" fill="#0099ff">FROM python:3.11-slim</text>
+        <text x="52" y="100" font-family="'Figtree'" font-size="10.5" fill="#3a5570">Base OS + Python runtime layer</text>
+
+        <rect x="36" y="116" width="298" height="38" rx="7" fill="#0a1d30" stroke="#1c3855" stroke-width="1"/>
+        <text x="52" y="131" font-family="'JetBrains Mono'" font-size="11" fill="#f97316">COPY requirements.txt</text>
+        <text x="52" y="146" font-family="'Figtree'" font-size="10.5" fill="#3a5570">Copied first → layer cached if unchanged</text>
+
+        <rect x="36" y="162" width="298" height="38" rx="7" fill="#0a1d30" stroke="#1c3855" stroke-width="1"/>
+        <text x="52" y="177" font-family="'JetBrains Mono'" font-size="11" fill="#e879f9">RUN pip install -r requirements.txt</text>
+        <text x="52" y="192" font-family="'Figtree'" font-size="10.5" fill="#3a5570">Installs all Python dependencies</text>
+
+        <rect x="36" y="208" width="298" height="24" rx="7" fill="#060f1e" stroke="#1c2f45" stroke-width="1"/>
+        <text x="185" y="224" text-anchor="middle" font-family="'JetBrains Mono'" font-size="10" fill="#3a5570">Deps live in /root/.local</text>
+
+        <!-- Arrow between stages -->
+        <line x1="352" y1="130" x2="396" y2="130" stroke="#00d4a8" stroke-width="1.5" marker-end="url(#a2)" stroke-dasharray="5 3"/>
+        <text x="374" y="120" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#00d4a8">COPY</text>
+        <text x="374" y="145" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#3a5570">--from=</text>
+        <text x="374" y="156" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#3a5570">builder</text>
+
+        <!-- Stage 2: Runtime -->
+        <rect x="398" y="20" width="344" height="220" rx="12" fill="#060f1e" stroke="#00d4a8" stroke-width="1.5"/>
+        <rect x="398" y="20" width="344" height="36" rx="12" fill="#052518"/>
+        <rect x="398" y="44" width="344" height="12" rx="0" fill="#052518"/>
+        <text x="418" y="44" font-family="'Syne'" font-size="12" fill="#00d4a8" font-weight="600">STAGE 2 — Runtime (the final image)</text>
+
+        <rect x="414" y="70" width="312" height="38" rx="7" fill="#0a1d2a" stroke="#0f3d30" stroke-width="1"/>
+        <text x="430" y="85" font-family="'JetBrains Mono'" font-size="11" fill="#0099ff">FROM python:3.11-slim</text>
+        <text x="430" y="100" font-family="'Figtree'" font-size="10.5" fill="#3a5570">Fresh slim base — no build tools bloat</text>
+
+        <rect x="414" y="116" width="312" height="38" rx="7" fill="#0a1d2a" stroke="#0f3d30" stroke-width="1"/>
+        <text x="430" y="131" font-family="'JetBrains Mono'" font-size="11" fill="#f97316">COPY --from=builder /root/.local</text>
+        <text x="430" y="146" font-family="'Figtree'" font-size="10.5" fill="#3a5570">Only the installed packages, not the build env</text>
+
+        <rect x="414" y="162" width="312" height="38" rx="7" fill="#0a1d2a" stroke="#0f3d30" stroke-width="1"/>
+        <text x="430" y="177" font-family="'JetBrains Mono'" font-size="11" fill="#00d4a8">USER appuser &amp; CMD uvicorn</text>
+        <text x="430" y="192" font-family="'Figtree'" font-size="10.5" fill="#3a5570">Non-root user + start server on port 8000</text>
+
+        <rect x="414" y="208" width="312" height="24" rx="7" fill="#052518" stroke="#0f3d30" stroke-width="1"/>
+        <text x="570" y="224" text-anchor="middle" font-family="'JetBrains Mono'" font-size="10" fill="#00d4a8">Final image ~120MB vs ~800MB naive</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">dockerfile</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Copy</button></div>
+    <pre><code><span class="cm"># ── Stage 1: Install dependencies ────────────────────────────</span>
+<span class="kw">FROM</span> python:3.11-slim <span class="kw">AS</span> builder
+<span class="kw">WORKDIR</span> /app
+<span class="kw">COPY</span> requirements.txt .
+<span class="cm"># Cached if requirements.txt unchanged — huge speed win on re-builds</span>
+<span class="kw">RUN</span> pip install --no-cache-dir --user -r requirements.txt
+
+<span class="cm"># ── Stage 2: Lean runtime image ──────────────────────────────</span>
+<span class="kw">FROM</span> python:3.11-slim <span class="kw">AS</span> runtime
+
+<span class="cm"># Non-root user — security best practice</span>
+<span class="kw">RUN</span> addgroup --system appgroup &amp;&amp; adduser --system --ingroup appgroup appuser
+
+<span class="kw">WORKDIR</span> /app
+<span class="kw">COPY</span> --from=builder /root/.local /home/appuser/.local
+<span class="kw">COPY</span> app/ ./app/
+<span class="kw">USER</span> appuser
+<span class="kw">EXPOSE</span> 8000
+
+<span class="cm"># Docker will run this check every 30s</span>
+<span class="kw">HEALTHCHECK</span> --interval=30s --timeout=3s --retries=3 \
+  CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health')"
+
+<span class="kw">CMD</span> ["python", "-m", "uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]</code></pre>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash — build &amp; test locally</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2v1"/></svg>Copy</button></div>
+    <pre><code><span class="cm"># -t = tag (name:version)   . = use current dir as build context</span>
+docker build -t my-product-api:1.0.0 .
+
+<span class="cm"># -p hostPort:containerPort — map your laptop's 8000 to the container's 8000</span>
+docker run -p 8000:8000 my-product-api:1.0.0
+
+<span class="cm"># Smoke test</span>
+curl http://localhost:8000/health
+<span class="cm"># → {"status":"healthy","version":"1.0.0"}</span></code></pre>
+  </div>
+</div>
+
+<!-- ── SECTION 3 ── -->
+<div class="section" id="s3">
+  <h2><span class="step-badge">03</span> Azure Container Registry (ACR)</h2>
+  <p>ACR is your private Docker Hub, deeply integrated with Azure identity. AKS pulls images from here — no credentials needed because of Managed Identity.</p>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash — create acr &amp; push image</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2v1"/></svg>Copy</button></div>
+    <pre><code><span class="cm"># A resource group is a logical folder for related Azure resources</span>
+az group create --name my-api-rg --location eastus
+
+<span class="cm"># --name must be globally unique → becomes myapiacr2024.azurecr.io</span>
+<span class="cm"># --sku Basic = dev/test | Standard = prod | Premium = geo-replication</span>
+az acr create \
+  --resource-group my-api-rg \
+  --name myapiacr2024 \
+  --sku Basic
+
+<span class="cm"># Fetches a short-lived token, stores in ~/.docker/config.json</span>
+az acr login --name myapiacr2024
+
+<span class="cm"># Docker needs the full registry hostname in the tag to know where to push</span>
+docker tag my-product-api:1.0.0 myapiacr2024.azurecr.io/my-product-api:1.0.0
+
+<span class="cm"># Uploads each layer independently — layers are deduplicated on re-push</span>
+docker push myapiacr2024.azurecr.io/my-product-api:1.0.0
+
+<span class="cm"># Confirm it arrived</span>
+az acr repository list --name myapiacr2024 --output table
+az acr repository show-tags --name myapiacr2024 --repository my-product-api</code></pre>
+  </div>
+</div>
+
+<!-- ── SECTION 4 ── -->
+<div class="section" id="s4">
+  <h2><span class="step-badge">04</span> Create the AKS Cluster</h2>
+  <p>AKS gives you a fully managed control plane (etcd, API server, scheduler — all run by Azure). You only manage the worker nodes where your containers run.</p>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash — create cluster &amp; connect kubectl</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2v1"/></svg>Copy</button></div>
+    <pre><code>az aks create \
+  --resource-group my-api-rg \
+  --name my-api-cluster \
+  --node-count 2 \                    <span class="cm"># Start with 2 worker VMs</span>
+  --node-vm-size Standard_B2s \       <span class="cm"># 2 vCPU, 4GB RAM — cheap for demo</span>
+  --enable-managed-identity \         <span class="cm"># No secrets — uses Azure identity</span>
+  --attach-acr myapiacr2024 \         <span class="cm"># Grants pull permission from your ACR</span>
+  --generate-ssh-keys \               <span class="cm"># SSH access to nodes if needed</span>
+  --enable-cluster-autoscaler \       <span class="cm"># Auto add/remove nodes under load</span>
+  --min-count 2 \
+  --max-count 5
+
+<span class="cm"># Takes ~5 min. Azure provisions VMs, installs k8s, sets up networking.</span>
+
+<span class="cm"># Downloads cluster cert + API server URL → merges into ~/.kube/config</span>
+az aks get-credentials \
+  --resource-group my-api-rg \
+  --name my-api-cluster
+
+<span class="cm"># Verify kubectl is talking to your cluster</span>
+kubectl get nodes
+<span class="cm"># NAME                                STATUS   ROLES   AGE   VERSION</span>
+<span class="cm"># aks-nodepool1-12345678-vmss000000   Ready    agent   2m    v1.28.5</span>
+<span class="cm"># aks-nodepool1-12345678-vmss000001   Ready    agent   2m    v1.28.5</span></code></pre>
+  </div>
+</div>
+
+<!-- ── SECTION 5 ── -->
+<div class="section" id="s5">
+  <h2><span class="step-badge">05</span> Write Manifests &amp; Deploy</h2>
+  <p>Kubernetes is <strong>declarative</strong>: you describe the desired state in YAML, and Kubernetes figures out how to get there. You never manually start or stop containers.</p>
+
+  <!-- Kubernetes objects diagram -->
+  <div class="diagram-wrap">
+    <div class="diagram-label">kubernetes objects — how they connect</div>
+    <div class="diagram-body">
+      <svg width="100%" viewBox="0 0 760 280" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="ka" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#7a94b0" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+          <marker id="kb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#00d4a8" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+          <marker id="kc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#f97316" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+        </defs>
+
+        <!-- Deployment -->
+        <rect x="20" y="30" width="180" height="100" rx="10" fill="#060f1e" stroke="#1c3855" stroke-width="1.5"/>
+        <rect x="20" y="30" width="180" height="32" rx="10" fill="#0e2a44"/>
+        <rect x="20" y="50" width="180" height="12" fill="#0e2a44"/>
+        <text x="110" y="52" text-anchor="middle" font-family="'Syne'" font-size="12" fill="#0099ff" font-weight="700">Deployment</text>
+        <text x="110" y="78" text-anchor="middle" font-family="'JetBrains Mono'" font-size="10" fill="#3a5570">replicas: 3</text>
+        <text x="110" y="95" text-anchor="middle" font-family="'Figtree'" font-size="10.5" fill="#3a5570">Rolling update strategy</text>
+        <text x="110" y="112" text-anchor="middle" font-family="'Figtree'" font-size="10.5" fill="#3a5570">Manages pod lifecycle</text>
+
+        <!-- Arrow Deployment → Pod -->
+        <line x1="200" y1="80" x2="240" y2="80" stroke="#7a94b0" stroke-width="1.5" marker-end="url(#ka)" stroke-dasharray="4 3"/>
+        <text x="220" y="70" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#3a5570">creates</text>
+
+        <!-- Pods group -->
+        <rect x="240" y="20" width="220" height="220" rx="10" fill="#060d18" stroke="#1c2f45" stroke-width="1" stroke-dasharray="6 3"/>
+        <text x="350" y="40" text-anchor="middle" font-family="'Syne'" font-size="10" fill="#3a5570" font-weight="600">POD GROUP</text>
+
+        <rect x="254" y="52" width="88" height="64" rx="8" fill="#0a1d30" stroke="#1c3855" stroke-width="1"/>
+        <text x="298" y="72" text-anchor="middle" font-family="'Syne'" font-size="11" fill="#00d4a8" font-weight="600">Pod A</text>
+        <text x="298" y="88" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#3a5570">:8000</text>
+        <text x="298" y="108" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#3a5570">label: app=api</text>
+
+        <rect x="360" y="52" width="88" height="64" rx="8" fill="#0a1d30" stroke="#1c3855" stroke-width="1"/>
+        <text x="404" y="72" text-anchor="middle" font-family="'Syne'" font-size="11" fill="#00d4a8" font-weight="600">Pod B</text>
+        <text x="404" y="88" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#3a5570">:8000</text>
+        <text x="404" y="108" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#3a5570">label: app=api</text>
+
+        <rect x="254" y="132" width="88" height="64" rx="8" fill="#0a1d30" stroke="#1c3855" stroke-width="1"/>
+        <text x="298" y="152" text-anchor="middle" font-family="'Syne'" font-size="11" fill="#00d4a8" font-weight="600">Pod C</text>
+        <text x="298" y="168" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#3a5570">:8000</text>
+        <text x="298" y="188" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#3a5570">label: app=api</text>
+
+        <!-- Probe icons -->
+        <rect x="360" y="132" width="88" height="64" rx="8" fill="#060f1e" stroke="#1c2f45" stroke-width="1" stroke-dasharray="4 3"/>
+        <text x="404" y="157" text-anchor="middle" font-family="'Syne'" font-size="10" fill="#3a5570">Probes</text>
+        <text x="404" y="172" text-anchor="middle" font-family="'JetBrains Mono'" font-size="8.5" fill="#3a5570">liveness</text>
+        <text x="404" y="184" text-anchor="middle" font-family="'JetBrains Mono'" font-size="8.5" fill="#3a5570">readiness</text>
+
+        <!-- Arrow pods → service -->
+        <line x1="462" y1="130" x2="502" y2="130" stroke="#00d4a8" stroke-width="1.5" marker-end="url(#kb)" stroke-dasharray="4 3"/>
+        <text x="482" y="120" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#00d4a8">selector</text>
+        <text x="482" y="145" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#00d4a8">app=api</text>
+
+        <!-- Service -->
+        <rect x="502" y="70" width="160" height="120" rx="10" fill="#060f1e" stroke="#00d4a8" stroke-width="1.5"/>
+        <rect x="502" y="70" width="160" height="30" rx="10" fill="#052518"/>
+        <rect x="502" y="88" width="160" height="12" fill="#052518"/>
+        <text x="582" y="90" text-anchor="middle" font-family="'Syne'" font-size="12" fill="#00d4a8" font-weight="700">Service</text>
+        <text x="582" y="118" text-anchor="middle" font-family="'JetBrains Mono'" font-size="10" fill="#3a5570">type: LoadBalancer</text>
+        <text x="582" y="135" text-anchor="middle" font-family="'Figtree'" font-size="10.5" fill="#3a5570">Stable IP · port 80</text>
+        <text x="582" y="152" text-anchor="middle" font-family="'Figtree'" font-size="10.5" fill="#3a5570">→ targetPort 8000</text>
+        <text x="582" y="172" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9.5" fill="#00d4a8">20.81.x.x</text>
+
+        <!-- Arrow service → internet -->
+        <line x1="664" y1="130" x2="700" y2="130" stroke="#f97316" stroke-width="1.5" marker-end="url(#kc)" stroke-dasharray="4 3"/>
+
+        <!-- Internet box -->
+        <rect x="700" y="100" width="52" height="60" rx="8" fill="#0e1929" stroke="#1c2f45" stroke-width="1"/>
+        <text x="726" y="128" text-anchor="middle" font-family="'Figtree'" font-size="10" fill="#f97316">Internet</text>
+        <text x="726" y="145" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#3a5570">users</text>
+
+        <!-- HPA below -->
+        <rect x="240" y="210" width="220" height="52" rx="8" fill="#060f1e" stroke="#fbbf24" stroke-width="1" stroke-dasharray="5 3"/>
+        <text x="350" y="230" text-anchor="middle" font-family="'Syne'" font-size="11" fill="#fbbf24" font-weight="600">HorizontalPodAutoscaler</text>
+        <text x="350" y="250" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9.5" fill="#3a5570">watches CPU → scales replicas 2–10</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">yaml — k8s/deployment.yaml</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2v1"/></svg>Copy</button></div>
+    <pre><code>apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: product-api
+spec:
+  replicas: <span class="nm">3</span>          <span class="cm"># 3 pods always running. Crashes = auto-restart.</span>
+  selector:
+    matchLabels:
+      app: product-api
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: <span class="nm">1</span>  <span class="cm"># At most 1 pod down during an update</span>
+      maxSurge: <span class="nm">1</span>        <span class="cm"># Can spin up 1 extra pod during update</span>
+  template:
+    metadata:
+      labels:
+        app: product-api
+    spec:
+      containers:
+        - name: product-api
+          image: myapiacr2024.azurecr.io/my-product-api:<span class="fl">1.0.0</span>
+          ports:
+            - containerPort: <span class="nm">8000</span>
+          resources:
+            requests:
+              memory: <span class="st">"128Mi"</span>   <span class="cm"># Guaranteed RAM on node</span>
+              cpu: <span class="st">"100m"</span>      <span class="cm"># 0.1 CPU core reserved</span>
+            limits:
+              memory: <span class="st">"256Mi"</span>   <span class="cm"># Hard cap — OOMKilled if exceeded</span>
+              cpu: <span class="st">"500m"</span>      <span class="cm"># 0.5 CPU core max</span>
+          livenessProbe:         <span class="cm"># FAIL → Kubernetes RESTARTS the pod</span>
+            httpGet:
+              path: /health
+              port: <span class="nm">8000</span>
+            initialDelaySeconds: <span class="nm">30</span>
+            periodSeconds: <span class="nm">10</span>
+            failureThreshold: <span class="nm">3</span>
+          readinessProbe:        <span class="cm"># FAIL → pod removed from load balancing</span>
+            httpGet:
+              path: /health
+              port: <span class="nm">8000</span>
+            initialDelaySeconds: <span class="nm">10</span>
+            periodSeconds: <span class="nm">5</span></code></pre>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">yaml — k8s/service.yaml</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2v1"/></svg>Copy</button></div>
+    <pre><code>apiVersion: v1
+kind: Service
+metadata:
+  name: product-api-service
+spec:
+  selector:
+    app: product-api  <span class="cm"># Finds pods with this label. Updates auto as pods come/go.</span>
+  ports:
+    - protocol: TCP
+      port: <span class="nm">80</span>          <span class="cm"># Port the Service listens on (external)</span>
+      targetPort: <span class="nm">8000</span>  <span class="cm"># Port on the pod to forward traffic to</span>
+  type: LoadBalancer  <span class="cm"># Creates Azure Load Balancer with a public IP</span>
+  <span class="cm"># type: ClusterIP  → only accessible inside the cluster (default)</span>
+  <span class="cm"># type: NodePort   → accessible via each node's IP on a random port</span></code></pre>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash — deploy &amp; verify</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2v1"/></svg>Copy</button></div>
+    <pre><code><span class="cm"># Apply all manifests in the k8s/ directory</span>
+kubectl apply -f k8s/
+
+<span class="cm"># Watch pods come up in real time</span>
+kubectl get pods --watch
+<span class="cm"># NAME                           READY   STATUS              RESTARTS   AGE</span>
+<span class="cm"># product-api-7d4b8c9f6-4xkpq   0/1     ContainerCreating   0          5s</span>
+<span class="cm"># product-api-7d4b8c9f6-4xkpq   1/1     Running             0          35s  ✓</span>
+
+<span class="cm"># Get the public IP</span>
+kubectl get service product-api-service
+<span class="cm"># EXTERNAL-IP will be &lt;pending&gt; for ~60s while Azure creates the LB</span>
+
+<span class="cm"># Test your live API</span>
+curl http://&lt;EXTERNAL-IP&gt;/products</code></pre>
+  </div>
+</div>
+
+<!-- ── SECTION 6 ── -->
+<div class="section" id="s6">
+  <h2><span class="step-badge">06</span> Debug &amp; Inspect Running Pods</h2>
+
+  <table class="cmd-table">
+    <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td>kubectl get pods</td><td>List all pods — status, restarts, age</td></tr>
+      <tr><td>kubectl describe pod &lt;name&gt;</td><td>Full detail + Events section (most useful for debugging startup failures)</td></tr>
+      <tr><td>kubectl logs -f &lt;name&gt;</td><td>Stream live logs from a pod (like tail -f)</td></tr>
+      <tr><td>kubectl exec -it &lt;name&gt; -- bash</td><td>Shell into a running container — check env vars, test connectivity</td></tr>
+      <tr><td>kubectl top pods</td><td>Real-time CPU + memory per pod (requires metrics-server)</td></tr>
+      <tr><td>kubectl port-forward pod/&lt;name&gt; 8080:8000</td><td>Tunnel a pod directly to your laptop — no Service needed</td></tr>
+      <tr><td>kubectl get events --sort-by=.metadata.creationTimestamp</td><td>Chronological cluster events — great for debugging scheduling issues</td></tr>
+    </tbody>
+  </table>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash — debugging toolkit</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2v1"/></svg>Copy</button></div>
+    <pre><code><span class="cm"># Check why a pod is stuck — Events section at the bottom is gold</span>
+kubectl describe pod &lt;pod-name&gt;
+
+<span class="cm"># Follow live logs</span>
+kubectl logs -f &lt;pod-name&gt;
+
+<span class="cm"># Shell in (debug: check env vars, run curl internally, inspect files)</span>
+kubectl exec -it &lt;pod-name&gt; -- /bin/bash
+
+<span class="cm"># Resource usage per pod</span>
+kubectl top pods
+<span class="cm"># NAME                           CPU(cores)   MEMORY(bytes)</span>
+<span class="cm"># product-api-7d4b8c9f6-4xkpq   15m          87Mi</span>
+
+<span class="cm"># Port-forward directly — bypasses Service, great for testing individual pods</span>
+kubectl port-forward pod/&lt;pod-name&gt; 8080:8000
+curl http://localhost:8080/health</code></pre>
+  </div>
+</div>
+
+<!-- ── SECTION 7 ── -->
+<div class="section" id="s7">
+  <h2><span class="step-badge">07</span> Scaling — Three Levels</h2>
+  <p>Kubernetes has a three-tier scaling cascade. Each level triggers the next automatically when you have autoscaling configured properly.</p>
+
+  <!-- Scaling cascade diagram -->
+  <div class="diagram-wrap">
+    <div class="diagram-label">scaling cascade — from traffic spike to new nodes</div>
+    <div class="diagram-body">
+      <svg width="100%" viewBox="0 0 760 310" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="sa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#f97316" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+          <marker id="sb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#fbbf24" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+          <marker id="sc" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#00d4a8" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+          <marker id="sd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#4ade80" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+        </defs>
+
+        <!-- Level 1: Traffic -->
+        <rect x="10" y="30" width="155" height="80" rx="10" fill="#1a0a00" stroke="#f97316" stroke-width="1.5"/>
+        <text x="87" y="56" text-anchor="middle" font-family="'Syne'" font-size="12" fill="#f97316" font-weight="700">① High Traffic</text>
+        <text x="87" y="74" text-anchor="middle" font-family="'JetBrains Mono'" font-size="10" fill="#7a4020">CPU spikes to 80%+</text>
+        <text x="87" y="90" text-anchor="middle" font-family="'Figtree'" font-size="10.5" fill="#7a4020">avg across all pods</text>
+
+        <line x1="165" y1="70" x2="194" y2="70" stroke="#f97316" stroke-width="1.5" marker-end="url(#sa)"/>
+
+        <!-- Level 2: HPA -->
+        <rect x="196" y="30" width="155" height="80" rx="10" fill="#1a1200" stroke="#fbbf24" stroke-width="1.5"/>
+        <text x="273" y="56" text-anchor="middle" font-family="'Syne'" font-size="12" fill="#fbbf24" font-weight="700">② HPA fires</text>
+        <text x="273" y="74" text-anchor="middle" font-family="'JetBrains Mono'" font-size="10" fill="#7a6020">CPU &gt; 70% threshold</text>
+        <text x="273" y="90" text-anchor="middle" font-family="'Figtree'" font-size="10.5" fill="#7a6020">HorizontalPodAutoscaler</text>
+
+        <line x1="351" y1="70" x2="380" y2="70" stroke="#fbbf24" stroke-width="1.5" marker-end="url(#sb)"/>
+
+        <!-- Level 3: New pods -->
+        <rect x="382" y="30" width="155" height="80" rx="10" fill="#001a12" stroke="#00d4a8" stroke-width="1.5"/>
+        <text x="459" y="56" text-anchor="middle" font-family="'Syne'" font-size="12" fill="#00d4a8" font-weight="700">③ Pods added</text>
+        <text x="459" y="74" text-anchor="middle" font-family="'JetBrains Mono'" font-size="10" fill="#2a7060">3 → 8 replicas</text>
+        <text x="459" y="90" text-anchor="middle" font-family="'Figtree'" font-size="10.5" fill="#2a7060">new pods scheduled</text>
+
+        <line x1="537" y1="70" x2="566" y2="70" stroke="#00d4a8" stroke-width="1.5" marker-end="url(#sc)"/>
+
+        <!-- Level 4: Cluster autoscaler -->
+        <rect x="568" y="30" width="182" height="80" rx="10" fill="#001a00" stroke="#4ade80" stroke-width="1.5"/>
+        <text x="659" y="52" text-anchor="middle" font-family="'Syne'" font-size="12" fill="#4ade80" font-weight="700">④ Cluster Autoscaler</text>
+        <text x="659" y="70" text-anchor="middle" font-family="'JetBrains Mono'" font-size="10" fill="#2a6030">pods pending → new node</text>
+        <text x="659" y="88" text-anchor="middle" font-family="'Figtree'" font-size="10.5" fill="#2a6030">Node 3 provisioned in ~2m</text>
+
+        <!-- Node state: before -->
+        <text x="190" y="152" text-anchor="middle" font-family="'Syne'" font-size="11" fill="#7a94b0" font-weight="600">BEFORE — 2 nodes, 3 pods</text>
+
+        <rect x="30" y="166" width="170" height="100" rx="8" fill="#060f1e" stroke="#1c3855" stroke-width="1"/>
+        <text x="115" y="186" text-anchor="middle" font-family="'Syne'" font-size="10" fill="#7a94b0">Node 1</text>
+        <rect x="42" y="194" width="62" height="26" rx="5" fill="#00d4a8" fill-opacity=".12" stroke="#00d4a8" stroke-width="1"/>
+        <text x="73" y="211" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#00d4a8">Pod A</text>
+        <rect x="116" y="194" width="62" height="26" rx="5" fill="#00d4a8" fill-opacity=".12" stroke="#00d4a8" stroke-width="1"/>
+        <text x="147" y="211" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#00d4a8">Pod B</text>
+
+        <rect x="210" y="166" width="170" height="100" rx="8" fill="#060f1e" stroke="#1c3855" stroke-width="1"/>
+        <text x="295" y="186" text-anchor="middle" font-family="'Syne'" font-size="10" fill="#7a94b0">Node 2</text>
+        <rect x="222" y="194" width="62" height="26" rx="5" fill="#00d4a8" fill-opacity=".12" stroke="#00d4a8" stroke-width="1"/>
+        <text x="253" y="211" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#00d4a8">Pod C</text>
+
+        <!-- Arrow down -->
+        <line x1="390" y1="180" x2="390" y2="205" stroke="#3a5570" stroke-width="1" stroke-dasharray="4 3"/>
+        <line x1="390" y1="205" x2="410" y2="205" stroke="#3a5570" stroke-width="1" stroke-dasharray="4 3"/>
+
+        <!-- Node state: after -->
+        <text x="560" y="152" text-anchor="middle" font-family="'Syne'" font-size="11" fill="#7a94b0" font-weight="600">AFTER — 3 nodes, 8 pods</text>
+
+        <rect x="400" y="166" width="110" height="130" rx="8" fill="#060f1e" stroke="#1c3855" stroke-width="1"/>
+        <text x="455" y="186" text-anchor="middle" font-family="'Syne'" font-size="10" fill="#7a94b0">Node 1</text>
+        <rect x="410" y="194" width="40" height="24" rx="4" fill="#00d4a8" fill-opacity=".12" stroke="#00d4a8" stroke-width="1"/>
+        <text x="430" y="209" text-anchor="middle" font-family="'JetBrains Mono'" font-size="8" fill="#00d4a8">Pod A</text>
+        <rect x="460" y="194" width="40" height="24" rx="4" fill="#00d4a8" fill-opacity=".12" stroke="#00d4a8" stroke-width="1"/>
+        <text x="480" y="209" text-anchor="middle" font-family="'JetBrains Mono'" font-size="8" fill="#00d4a8">Pod B</text>
+        <rect x="410" y="226" width="40" height="24" rx="4" fill="#00d4a8" fill-opacity=".12" stroke="#00d4a8" stroke-width="1"/>
+        <text x="430" y="241" text-anchor="middle" font-family="'JetBrains Mono'" font-size="8" fill="#00d4a8">Pod D</text>
+        <rect x="460" y="226" width="40" height="24" rx="4" fill="#00d4a8" fill-opacity=".12" stroke="#00d4a8" stroke-width="1"/>
+        <text x="480" y="241" text-anchor="middle" font-family="'JetBrains Mono'" font-size="8" fill="#00d4a8">Pod E</text>
+
+        <rect x="522" y="166" width="100" height="130" rx="8" fill="#060f1e" stroke="#1c3855" stroke-width="1"/>
+        <text x="572" y="186" text-anchor="middle" font-family="'Syne'" font-size="10" fill="#7a94b0">Node 2</text>
+        <rect x="532" y="194" width="38" height="24" rx="4" fill="#00d4a8" fill-opacity=".12" stroke="#00d4a8" stroke-width="1"/>
+        <text x="551" y="209" text-anchor="middle" font-family="'JetBrains Mono'" font-size="8" fill="#00d4a8">Pod C</text>
+        <rect x="578" y="194" width="38" height="24" rx="4" fill="#00d4a8" fill-opacity=".12" stroke="#00d4a8" stroke-width="1"/>
+        <text x="597" y="209" text-anchor="middle" font-family="'JetBrains Mono'" font-size="8" fill="#00d4a8">Pod F</text>
+        <rect x="532" y="226" width="38" height="24" rx="4" fill="#00d4a8" fill-opacity=".12" stroke="#00d4a8" stroke-width="1"/>
+        <text x="551" y="241" text-anchor="middle" font-family="'JetBrains Mono'" font-size="8" fill="#00d4a8">Pod G</text>
+
+        <!-- Node 3 (new — green) -->
+        <rect x="634" y="166" width="116" height="130" rx="8" fill="#060f1e" stroke="#4ade80" stroke-width="1.5"/>
+        <text x="692" y="186" text-anchor="middle" font-family="'Syne'" font-size="10" fill="#4ade80" font-weight="600">Node 3 (NEW)</text>
+        <rect x="644" y="196" width="48" height="24" rx="4" fill="#4ade80" fill-opacity=".12" stroke="#4ade80" stroke-width="1"/>
+        <text x="668" y="212" text-anchor="middle" font-family="'JetBrains Mono'" font-size="8" fill="#4ade80">Pod H</text>
+        <text x="692" y="254" text-anchor="middle" font-family="'Figtree'" font-size="10" fill="#2a6030">auto-provisioned</text>
+        <text x="692" y="268" text-anchor="middle" font-family="'Figtree'" font-size="10" fill="#2a6030">by cluster</text>
+        <text x="692" y="280" text-anchor="middle" font-family="'Figtree'" font-size="10" fill="#2a6030">autoscaler</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash — manual scale</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2v1"/></svg>Copy</button></div>
+    <pre><code><span class="cm"># Scale up — Deployment controller creates 3 more pod specs, scheduler places them</span>
+kubectl scale deployment product-api --replicas=6
+
+<span class="cm"># Scale down — extra pods get SIGTERM → graceful shutdown → SIGKILL if timeout</span>
+kubectl scale deployment product-api --replicas=2</code></pre>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash — HPA (auto scale on CPU)</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2v1"/></svg>Copy</button></div>
+    <pre><code><span class="cm"># Scale between 2–10 pods. When avg CPU > 70% → add pods. < 70% → remove.</span>
+kubectl autoscale deployment product-api \
+  --min=<span class="nm">2</span> \
+  --max=<span class="nm">10</span> \
+  --cpu-percent=<span class="nm">70</span>
+
+<span class="cm"># Watch HPA in action</span>
+kubectl get hpa
+<span class="cm"># NAME           TARGETS    MINPODS  MAXPODS  REPLICAS</span>
+<span class="cm"># product-api    23%/70%    2        10       3</span></code></pre>
+  </div>
+</div>
+
+<!-- ── SECTION 8 ── -->
+<div class="section" id="s8">
+  <h2><span class="step-badge">08</span> Rolling Updates — Zero Downtime</h2>
+  <p>When you push v1.1.0, Kubernetes replaces pods one by one. Traffic always goes to healthy pods. If anything fails, one command rolls you back instantly.</p>
+
+  <!-- Rolling update diagram -->
+  <div class="diagram-wrap">
+    <div class="diagram-label">rolling update — step by step, zero downtime guaranteed</div>
+    <div class="diagram-body">
+      <svg width="100%" viewBox="0 0 760 260" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <marker id="ra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+            <path d="M1 2L8 5L1 8" fill="none" stroke="#3a5570" stroke-width="1.5" stroke-linecap="round"/>
+          </marker>
+        </defs>
+
+        <!-- Step headers -->
+        <rect x="10" y="10" width="160" height="26" rx="5" fill="#0e2a44"/>
+        <text x="90" y="27" text-anchor="middle" font-family="'Syne'" font-size="10" fill="#7a94b0" font-weight="600">STEP 1 — BEFORE</text>
+
+        <rect x="196" y="10" width="160" height="26" rx="5" fill="#1a1200"/>
+        <text x="276" y="27" text-anchor="middle" font-family="'Syne'" font-size="10" fill="#fbbf24" font-weight="600">STEP 2 — NEW STARTS</text>
+
+        <rect x="382" y="10" width="160" height="26" rx="5" fill="#1a0a00"/>
+        <text x="462" y="27" text-anchor="middle" font-family="'Syne'" font-size="10" fill="#f87171" font-weight="600">STEP 3 — OLD REMOVED</text>
+
+        <rect x="568" y="10" width="182" height="26" rx="5" fill="#001a00"/>
+        <text x="659" y="27" text-anchor="middle" font-family="'Syne'" font-size="10" fill="#4ade80" font-weight="600">STEP 4 — ALL v1.1</text>
+
+        <!-- Step arrows -->
+        <line x1="171" y1="130" x2="193" y2="130" stroke="#3a5570" stroke-width="1.5" marker-end="url(#ra)"/>
+        <line x1="357" y1="130" x2="379" y2="130" stroke="#3a5570" stroke-width="1.5" marker-end="url(#ra)"/>
+        <line x1="543" y1="130" x2="565" y2="130" stroke="#3a5570" stroke-width="1.5" marker-end="url(#ra)"/>
+
+        <!-- Step 1: 3x v1.0 -->
+        <rect x="18" y="48" width="144" height="34" rx="6" fill="#00d4a8" fill-opacity=".1" stroke="#00d4a8" stroke-width="1"/>
+        <text x="90" y="62" text-anchor="middle" font-family="'Syne'" font-size="11" fill="#00d4a8">Pod A · v1.0</text>
+        <text x="90" y="75" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#2a7060">Running ✓</text>
+
+        <rect x="18" y="90" width="144" height="34" rx="6" fill="#00d4a8" fill-opacity=".1" stroke="#00d4a8" stroke-width="1"/>
+        <text x="90" y="104" text-anchor="middle" font-family="'Syne'" font-size="11" fill="#00d4a8">Pod B · v1.0</text>
+        <text x="90" y="117" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#2a7060">Running ✓</text>
+
+        <rect x="18" y="132" width="144" height="34" rx="6" fill="#00d4a8" fill-opacity=".1" stroke="#00d4a8" stroke-width="1"/>
+        <text x="90" y="146" text-anchor="middle" font-family="'Syne'" font-size="11" fill="#00d4a8">Pod C · v1.0</text>
+        <text x="90" y="159" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#2a7060">Running ✓</text>
+
+        <text x="90" y="198" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#3a5570">3 pods · 100% v1.0</text>
+
+        <!-- Step 2: 3x v1.0 + 1 new -->
+        <rect x="204" y="48" width="144" height="34" rx="6" fill="#00d4a8" fill-opacity=".1" stroke="#00d4a8" stroke-width="1"/>
+        <text x="276" y="62" text-anchor="middle" font-family="'Syne'" font-size="11" fill="#00d4a8">Pod A · v1.0</text>
+        <text x="276" y="75" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#2a7060">Running ✓</text>
+
+        <rect x="204" y="90" width="144" height="34" rx="6" fill="#00d4a8" fill-opacity=".1" stroke="#00d4a8" stroke-width="1"/>
+        <text x="276" y="104" text-anchor="middle" font-family="'Syne'" font-size="11" fill="#00d4a8">Pod B · v1.0</text>
+        <text x="276" y="117" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#2a7060">Running ✓</text>
+
+        <rect x="204" y="132" width="144" height="34" rx="6" fill="#00d4a8" fill-opacity=".1" stroke="#00d4a8" stroke-width="1"/>
+        <text x="276" y="146" text-anchor="middle" font-family="'Syne'" font-size="11" fill="#00d4a8">Pod C · v1.0</text>
+        <text x="276" y="159" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#2a7060">Running ✓</text>
+
+        <rect x="204" y="174" width="144" height="34" rx="6" fill="#4ade80" fill-opacity=".1" stroke="#4ade80" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <text x="276" y="188" text-anchor="middle" font-family="'Syne'" font-size="11" fill="#4ade80">Pod D · v1.1</text>
+        <text x="276" y="201" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#2a6030">Starting → probe check</text>
+
+        <text x="276" y="228" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#3a5570">4 pods (maxSurge=1)</text>
+
+        <!-- Step 3 -->
+        <rect x="390" y="48" width="144" height="34" rx="6" fill="#3a5570" fill-opacity=".15" stroke="#3a5570" stroke-width="1" stroke-dasharray="4 3"/>
+        <text x="462" y="62" text-anchor="middle" font-family="'Syne'" font-size="11" fill="#3a5570">Pod A · v1.0</text>
+        <text x="462" y="75" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#3a5570">Terminating…</text>
+
+        <rect x="390" y="90" width="144" height="34" rx="6" fill="#00d4a8" fill-opacity=".1" stroke="#00d4a8" stroke-width="1"/>
+        <text x="462" y="104" text-anchor="middle" font-family="'Syne'" font-size="11" fill="#00d4a8">Pod B · v1.0</text>
+        <text x="462" y="117" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#2a7060">Running ✓</text>
+
+        <rect x="390" y="132" width="144" height="34" rx="6" fill="#00d4a8" fill-opacity=".1" stroke="#00d4a8" stroke-width="1"/>
+        <text x="462" y="146" text-anchor="middle" font-family="'Syne'" font-size="11" fill="#00d4a8">Pod C · v1.0</text>
+        <text x="462" y="159" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#2a7060">Running ✓</text>
+
+        <rect x="390" y="174" width="144" height="34" rx="6" fill="#4ade80" fill-opacity=".12" stroke="#4ade80" stroke-width="1"/>
+        <text x="462" y="188" text-anchor="middle" font-family="'Syne'" font-size="11" fill="#4ade80">Pod D · v1.1</text>
+        <text x="462" y="201" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#2a6030">Running ✓</text>
+
+        <text x="462" y="228" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#3a5570">min 2 always serving</text>
+
+        <!-- Step 4: all v1.1 -->
+        <rect x="576" y="48" width="166" height="34" rx="6" fill="#4ade80" fill-opacity=".12" stroke="#4ade80" stroke-width="1"/>
+        <text x="659" y="62" text-anchor="middle" font-family="'Syne'" font-size="11" fill="#4ade80">Pod D · v1.1</text>
+        <text x="659" y="75" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#2a6030">Running ✓</text>
+
+        <rect x="576" y="90" width="166" height="34" rx="6" fill="#4ade80" fill-opacity=".12" stroke="#4ade80" stroke-width="1"/>
+        <text x="659" y="104" text-anchor="middle" font-family="'Syne'" font-size="11" fill="#4ade80">Pod E · v1.1</text>
+        <text x="659" y="117" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#2a6030">Running ✓</text>
+
+        <rect x="576" y="132" width="166" height="34" rx="6" fill="#4ade80" fill-opacity=".12" stroke="#4ade80" stroke-width="1"/>
+        <text x="659" y="146" text-anchor="middle" font-family="'Syne'" font-size="11" fill="#4ade80">Pod F · v1.1</text>
+        <text x="659" y="159" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#2a6030">Running ✓</text>
+
+        <text x="659" y="198" text-anchor="middle" font-family="'JetBrains Mono'" font-size="9" fill="#4ade80">100% v1.1 · zero downtime ✓</text>
+
+        <!-- Rollback strip -->
+        <rect x="10" y="225" width="740" height="28" rx="6" fill="#1a0505" stroke="#f87171" stroke-width="1"/>
+        <text x="380" y="243" text-anchor="middle" font-family="'JetBrains Mono'" font-size="10" fill="#f87171">Something wrong? → kubectl rollout undo deployment/product-api → instant rollback to previous version</text>
+      </svg>
+    </div>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash — deploy new version &amp; rollback</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2v1"/></svg>Copy</button></div>
+    <pre><code><span class="cm"># Build + push v1.1.0</span>
+docker build -t myapiacr2024.azurecr.io/my-product-api:1.1.0 .
+docker push myapiacr2024.azurecr.io/my-product-api:1.1.0
+
+<span class="cm"># Update the Deployment — triggers rolling update automatically</span>
+kubectl set image deployment/product-api \
+  product-api=myapiacr2024.azurecr.io/my-product-api:<span class="fl">1.1.0</span>
+
+<span class="cm"># Watch the rollout progress</span>
+kubectl rollout status deployment/product-api
+<span class="cm"># Waiting for ... 1 out of 3 new replicas updated...</span>
+<span class="cm"># Waiting for ... 2 out of 3 new replicas updated...</span>
+<span class="cm"># deployment "product-api" successfully rolled out</span>
+
+<span class="cm"># Something went wrong → rollback instantly</span>
+kubectl rollout undo deployment/product-api
+
+<span class="cm"># View rollout history</span>
+kubectl rollout history deployment/product-api</code></pre>
+  </div>
+</div>
+
+<!-- ── SECTION 9 ── -->
+<div class="section" id="s9">
+  <h2><span class="step-badge">09</span> ConfigMaps &amp; Secrets</h2>
+  <p>Never hardcode config or credentials in your image. Use ConfigMaps for non-sensitive settings, Secrets for passwords and API keys.</p>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash — create config &amp; secrets</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2v1"/></svg>Copy</button></div>
+    <pre><code><span class="cm"># ConfigMap — for non-sensitive env config</span>
+kubectl create configmap api-config \
+  --from-literal=APP_ENV=production \
+  --from-literal=LOG_LEVEL=INFO \
+  --from-literal=MAX_CONNECTIONS=100
+
+<span class="cm"># Secret — base64-encoded, encrypted at rest in AKS etcd</span>
+kubectl create secret generic api-secrets \
+  --from-literal=DATABASE_URL=<span class="st">"postgresql://user:pass@host/db"</span> \
+  --from-literal=API_KEY=<span class="st">"supersecretkey"</span></code></pre>
+  </div>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">yaml — inject into deployment</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2v1"/></svg>Copy</button></div>
+    <pre><code>spec:
+  containers:
+    - name: product-api
+      envFrom:
+        - configMapRef:
+            name: api-config     <span class="cm"># All keys injected as env vars</span>
+        - secretRef:
+            name: api-secrets    <span class="cm"># Same — decrypted at runtime by kubelet</span></code></pre>
+  </div>
+</div>
+
+<!-- ── SECTION 10 ── -->
+<div class="section" id="s10">
+  <h2><span class="step-badge">10</span> Clean Up</h2>
+  <div class="callout callout-warn"><strong>⚠ AKS nodes bill per minute.</strong> Delete the cluster when you're done experimenting or you'll keep paying for the VMs.</div>
+
+  <div class="code-block">
+    <div class="code-header"><span class="code-lang">bash — tear down everything</span><button class="copy-btn" onclick="copyCode(this)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2v1"/></svg>Copy</button></div>
+    <pre><code><span class="cm"># Remove all k8s objects (Deployment, Service, Ingress, HPA)</span>
+kubectl delete -f k8s/
+
+<span class="cm"># Delete just the cluster (billing stops, ACR and resource group remain)</span>
+az aks delete --resource-group my-api-rg --name my-api-cluster --yes --no-wait
+
+<span class="cm"># Nuclear option — deletes EVERYTHING in the resource group (cluster + ACR + etc.)</span>
+az group delete --name my-api-rg --yes --no-wait</code></pre>
+  </div>
+</div>
+
+<!-- ── FOOTER ── -->
+<div class="footer">
+  <div class="footer-brand">shadab.ai</div>
+  <div style="display:flex;gap:20px">
+    <a class="footer-link" href="https://shadabarifansari.substack.com">Substack</a>
+    <a class="footer-link" href="https://github.com/shadabansari794">GitHub</a>
+    <a class="footer-link" href="https://linkedin.com">LinkedIn</a>
+  </div>
+  <div style="color:var(--text2);font-size:13px">Shadab Arif Ansari · Senior AI/ML Engineer</div>
+</div>
+
+</div><!-- /page -->
+
+<script>
+async function copyCode(btn) {
+  const pre = btn.closest('.code-block').querySelector('pre');
+  const text = pre.innerText;
+  try {
+    await navigator.clipboard.writeText(text);
+  } catch {
+    const ta = document.createElement('textarea');
+    ta.value = text;
+    ta.style.cssText = 'position:fixed;top:-9999px;left:-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+  }
+  const svg = btn.querySelector('svg').outerHTML;
+  btn.innerHTML = svg + 'Copied!';
+  btn.classList.add('copied');
+  setTimeout(() => {
+    btn.innerHTML = svg + 'Copy';
+    btn.classList.remove('copied');
+  }, 2000);
+}
+</script>
+</body>
+</html>
